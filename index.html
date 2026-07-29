@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokédex</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background-color: #f4f4f4;
+    margin: 20px;
+}
+
+input{
+    padding: 8px;
+    width: 220px;
+}
+
+button{
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#imagemPokemon{
+    margin-top: 10px;
+}
+
+#listaPokemon{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.card{
+    width: 140px;
+    padding: 10px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+.card img{
+    width: 96px;
+    height: 96px;
+}
+</style>
+</head>
+<body>
+
+<h1>Pokédex</h1>
+
+<input
+    type="text"
+    id="pokemonInput"
+    placeholder="Digite o nome do Pokémon"
+>
+
+<button onclick="buscarPokemon()">
+    Buscar
+</button>
+
+<h2 id="nomePokemon"></h2>
+<img id="imagemPokemon" width="200">
+
+<hr>
+
+<h2>Primeira Geração (151 Pokémon)</h2>
+
+<div id="listaPokemon"></div>
+<script>
+async function buscarPokemon() {
+
+    const nome = document
+        .getElementById("pokemonInput")
+        .value
+        .toLowerCase();
+
+    try {
+
+        const resposta = await fetch(
+            `https://pokeapi.co/api/v2/pokemon/${nome}`
+        );
+
+        const pokemon = await resposta.json();
+
+        document.getElementById("nomePokemon").textContent =
+            `#${pokemon.id} - ${pokemon.name}`;
+
+        document.getElementById("imagemPokemon").src =
+            pokemon.sprites.other["official-artwork"].front_default;
+
+    } catch {
+
+        document.getElementById("nomePokemon").textContent =
+            "Pokémon não encontrado";
+
+        document.getElementById("imagemPokemon").src = "";
+    }
+}
+
+async function carregar151Pokemons() {
+
+    const lista = document.getElementById("listaPokemon");
+
+    const resposta = await fetch(
+        "https://pokeapi.co/api/v2/pokemon?limit=151"
+    );
+
+    const dados = await resposta.json();
+
+    dados.results.forEach((pokemon, index) => {
+
+        const numero = index + 1;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h3>#${numero}</h3>
+            <img
+                src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${numero}.png"
+                alt="${pokemon.name}">
+            <p>${pokemon.name}</p>
+        `;
+
+        lista.appendChild(card);
+    });
+}
+
+carregar151Pokemons();
+</script>
+
+</body>
+</html>
